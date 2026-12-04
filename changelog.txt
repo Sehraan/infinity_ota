@@ -1,3 +1,28 @@
-Project Infinity X 4.2 (VANILLA) - 29.11.2026
+Project Infinity X 4.3 (VANILLA) - 04.12.2026
 
-stable
+- Merged December 2026 Security Patches
+- Bring back support for the LHDC Bluetooth codec on supported devices
+- Revamp Dialer APP UI to modern Material 3 Expressive UI
+- Revamp Messaging APP UI to modern Material 3 Expressive UI
+- Revamp OTA Updater APP UI to modern Material 3 Expressive UI
+- Add the feature to change the caller screen contact avatar view
+- Add the feature to change the caller screen contact name label position
+- Improve screen refresh rate for smoother performance and better battery life during idle state refresh (author: RealJohnGalt)
+- Increase maximum possible screen brightness (author: ghostrider-reborn)
+- Allow disabling the 3-second wait timer in screen recording
+- Prevent active media/music-playing apps from being killed by aggressive standby sleep
+- Fix pink screen issue in some games like FF Max and fix some games compatibility
+- Smoothen the screen-off UDFPS unlock animation and improve unlock speed (author: fakhrads)
+- Fix App Lock timeout settings & Allow locking Settings with App Lock (author: neobuddy89)
+- Fix NFC tile state for secondary users (author: maade93791)
+- Revamp Weather app UI and add support for Air Quality Index (author: neobuddy89)
+- Add more three-finger swipe, shake, and quick-tap navigation gestures (author: neobuddy89)
+- Allow navigation gestures to open custom apps (author: neobuddy89)
+- Fix issues with status bar brightness control (author: neobuddy89)
+- Fix notification blur sticking for an instance until returning to the homescreen
+- Fix notifications flickering on the PIN/password screen
+- Fix the non-working 3-button IME recent apps button after closing a freeform window
+- Ignore dynamic bar/island torch events while a call is ringing (author: joeyhuab)
+- Add per-palette chroma and tone controls for Monet customizations (author: mohammednt)
+- Add Iris, Desaturate, and Shutter screen-off animations (author: neobuddy89)
+- Fix a crash edge case in long-press timeout settings
