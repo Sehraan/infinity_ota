@@ -60,9 +60,14 @@ DEVICE_NAME = "Redmi Note 11"
 DEVICE_CODENAME = "spes"
 
 # Must match the URLs in the ROM's overlay XML:
-#   https://raw.githubusercontent.com/sehraan/infinity_ota/main/spes.json
-#   https://raw.githubusercontent.com/sehraan/infinity_ota/main/changelog.txt
-OTA_JSON = f"{DEVICE_CODENAME}.json"
+#   Vanilla overlay (SpesUpdaterOverlay):
+#     https://raw.githubusercontent.com/sehraan/infinity_ota/main/spes.json
+#   GApps overlay (SpesUpdaterGappsOverlay):
+#     https://raw.githubusercontent.com/sehraan/infinity_ota/main/spes_gapps.json
+#   Both share:
+#     https://raw.githubusercontent.com/sehraan/infinity_ota/main/changelog.txt
+OTA_JSON = f"{DEVICE_CODENAME}.json"                # vanilla
+OTA_JSON_GAPPS = f"{DEVICE_CODENAME}_gapps.json"    # gapps
 LEGACY_OTA_JSON = "ota-v2.json"   # old name, auto-renamed on first run
 CHANGELOG_TXT = "changelog.txt"
 DEFAULT_OTA_REPO_PATH = os.path.expanduser("~/infinity_ota_repo")
@@ -460,8 +465,15 @@ def migrate_legacy_json(path):
         git(["mv", LEGACY_OTA_JSON, OTA_JSON], cwd=path)
 
 
-def push_json(path, tag):
-    git(["add", OTA_JSON, CHANGELOG_TXT], cwd=path)
+def pick_ota_json(info, filename):
+    """GApps zips go to spes_gapps.json, everything else to spes.json."""
+    if info.get("type", "").upper() == "GAPPS" or "GAPPS" in filename.upper():
+        return OTA_JSON_GAPPS
+    return OTA_JSON
+
+
+def push_json(path, tag, json_name):
+    git(["add", json_name, CHANGELOG_TXT], cwd=path)
     commit = git(
         ["-c", f"user.name={REPO_OWNER}",
          "-c", f"user.email={REPO_OWNER}@users.noreply.github.com",
@@ -521,6 +533,7 @@ def upload_and_push():
     boot_path = find_boot_img(zip_path)
     size_mb = os.path.getsize(zip_path) // (1024 * 1024)
     tag = f"{info['version']}-{info['date']}-{info['type']}"
+    json_name = pick_ota_json(info, filename)
 
     changelog = args.message
     if args.changelog_file:
@@ -534,7 +547,7 @@ def upload_and_push():
     print(f"Device:     {DEVICE_NAME} ({info['codename']})")
     print(f"Boot image: {boot_path or 'not found, skipping'}")
     print(f"Tag:        {tag}")
-    print(f"To repo:    {REPO}  ({OTA_JSON}, {CHANGELOG_TXT})")
+    print(f"To repo:    {REPO}  ({json_name}, {CHANGELOG_TXT})")
     print(f"Changelog:  {changelog}")
     print()
 
@@ -565,7 +578,7 @@ def upload_and_push():
     migrate_legacy_json(args.ota_repo)
 
     write_ota_json(
-        os.path.join(args.ota_repo, OTA_JSON),
+        os.path.join(args.ota_repo, json_name),
         {
             "filename": filename,
             "download": download_url,
@@ -578,11 +591,11 @@ def upload_and_push():
     write_changelog(os.path.join(args.ota_repo, CHANGELOG_TXT), info, changelog)
 
     print("📤 Pushing OTA JSON + changelog...")
-    push_json(args.ota_repo, tag)
+    push_json(args.ota_repo, tag, json_name)
 
     print("✅ OTA update complete!")
     print(f"   {download_url}")
-    print(f"   JSON: https://raw.githubusercontent.com/{REPO}/main/{OTA_JSON}")
+    print(f"   JSON: https://raw.githubusercontent.com/{REPO}/main/{json_name}")
 
 
 if __name__ == "__main__":
